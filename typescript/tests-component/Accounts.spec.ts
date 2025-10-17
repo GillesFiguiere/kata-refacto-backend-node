@@ -2,6 +2,7 @@ import {afterEach, describe, expect, it} from "vitest";
 import {Application} from "../src/Application";
 import supertest from "supertest";
 import {MongoClient} from "mongodb";
+import {RateProvider} from "../src/Frankfurter";
 
 const OWNER = "John Doe";
 const NON_EXISTING_ACCOUNT_ID = "1635fb7d8b1a07dd83cafa31";
@@ -12,8 +13,14 @@ const ACCOUNTS_COLLECTION = 'accounts';
 
 //TODO handle account id with wrong format
 
+class RateProviderMock implements RateProvider {
+    async getJPYRate(): Promise<number> {
+        return 2;
+    }
+}
+
 describe("Accounts", () => {
-    const app = new Application();
+    const app = new Application(new RateProviderMock());
     const supertestApp = supertest(app.expressApp);
 
     afterEach(async () => {
@@ -74,7 +81,7 @@ describe("Accounts", () => {
         expect(response.body.currency).toEqual("EUR");
     });
 
-    it.skip('should get the balance of the account in JPY', async () => {
+    it('should get the balance of the account in JPY', async () => {
         const accountId = await createAccount();
         await makeDeposit(accountId, "3.50");
         await makeWithdraw(accountId, "1.10");

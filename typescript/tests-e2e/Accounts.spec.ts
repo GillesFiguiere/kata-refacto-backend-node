@@ -2,6 +2,7 @@ import {afterEach, describe, expect, it} from "vitest";
 import {Application} from "../src/Application";
 import supertest from "supertest";
 import {MongoClient} from "mongodb";
+import {Frankfurter} from "../src/Frankfurter";
 
 const OWNER = "John Doe";
 const NON_EXISTING_ACCOUNT_ID = "1635fb7d8b1a07dd83cafa31";
@@ -13,7 +14,7 @@ const ACCOUNTS_COLLECTION = 'accounts';
 //TODO handle account id with wrong format
 
 describe("Accounts", () => {
-    const app = new Application();
+    const app = new Application(new Frankfurter());
     const supertestApp = supertest(app.expressApp);
 
     afterEach(async () => {

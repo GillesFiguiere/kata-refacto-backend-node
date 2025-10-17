@@ -1,5 +1,6 @@
 import express, {Express, NextFunction, Request, Response} from "express";
 import {MongoClient, ObjectId} from "mongodb";
+import {Frankfurter, RateProvider} from "./Frankfurter";
 
 const MONGO_URL = 'mongodb://localhost:27017';
 const DATABASE_NAME = 'Banking';
@@ -8,7 +9,7 @@ export class Application {
     public expressApp: Express = express();
     private mongoClient = new MongoClient(MONGO_URL);
 
-    constructor() {
+    constructor(private readonly rateProvider: RateProvider) {
         this.expressApp.use(express.json())
 
         // Get an account
@@ -31,10 +32,8 @@ export class Application {
 
                 // Get JPY account value
                 if (req.query.currency && req.query.currency === "JPY") {
-                    const host = 'api.frankfurter.dev';
-                    const resp = await fetch(`https://${host}/v1/latest?amount=1&from=EUR&to=JPY`);
-                    const data = await resp.json();
-                    balance = balance * data.rates.JPY;
+                    const rate = await this.rateProvider.getJPYRate();
+                    balance = balance * rate;
                     currency = "JPY"
                 }
 
