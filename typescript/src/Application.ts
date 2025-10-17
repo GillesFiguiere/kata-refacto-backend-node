@@ -4,6 +4,7 @@ import {Accounts} from "./Accounts";
 import {Account} from "./Account";
 import {randomUUID} from "node:crypto";
 import {CreateAccount} from "./CreateAccount";
+import {MakeDeposit} from "./MakeDeposit";
 
 export class Application {
     public expressApp: Express = express();
@@ -11,7 +12,7 @@ export class Application {
     private ratesProvider;
     private accounts;
 
-    constructor(ratesProvider: RatesProvider, accounts: Accounts, private readonly createAccount: CreateAccount) {
+    constructor(ratesProvider: RatesProvider, accounts: Accounts, private readonly createAccount: CreateAccount, private readonly makeDeposit: MakeDeposit) {
         this.ratesProvider = ratesProvider;
         this.accounts = accounts;
         this.expressApp.use(express.json())
@@ -64,23 +65,14 @@ export class Application {
         this.expressApp.post("/accounts/:id/deposit", async (req: Request, res: Response, next: NextFunction) => {
             const id = req.params.id;
 
-            const account = await this.accounts.getById(id);
+            const result: { success: boolean; message: string } = await this.makeDeposit.execRun(id, req.body.amount);
 
-            if (account === undefined) {
-                next(new Error(`Account '${id}' not found!`));
-            } else {
-                //TODO amount must be > 0
-                const newTransactions = [...account.transactions, {
-                    date: Date.now(),
-                    type: "deposit",
-                    amount: parseFloat(req.body.amount)
-                }];
-
-                await this.accounts.updateTransactionsOf(id, newTransactions);
-
+            if(result.success){
                 res.json({
-                    message: `Account ${id} updated.`
+                    message: result.message
                 })
+            } else {
+                next(new Error(result.message));
             }
         });
 
@@ -111,6 +103,8 @@ export class Application {
 
         this.expressApp.use(this.handleError)
     }
+
+
 
     private handleError(err: Error, req: Request, res: Response, next: NextFunction): void {
         res.status(500).json({error: err.message});
