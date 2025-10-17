@@ -3,6 +3,7 @@ import {RatesProvider} from "./RatesProvider";
 import {Accounts} from "./Accounts";
 import {Account} from "./Account";
 import {randomUUID} from "node:crypto";
+import {CreateAccount} from "./CreateAccount";
 
 export class Application {
     public expressApp: Express = express();
@@ -10,7 +11,7 @@ export class Application {
     private ratesProvider;
     private accounts;
 
-    constructor(ratesProvider: RatesProvider, accounts: Accounts) {
+    constructor(ratesProvider: RatesProvider, accounts: Accounts, private readonly createAccount: CreateAccount) {
         this.ratesProvider = ratesProvider;
         this.accounts = accounts;
         this.expressApp.use(express.json())
@@ -49,11 +50,9 @@ export class Application {
         // Create a new account
         this.expressApp.post("/accounts", async (req: Request, res: Response) => {
             // TODO cannot have Two accounts for the same user
-            const owner = req.body.owner;
+            const owner:string  = req.body.owner;
 
-            const accountId = `account-${randomUUID()}`;
-            const newAccount = new Account(accountId, owner);
-            await this.accounts.save(newAccount);
+            const newAccount = await this.createAccount.runExec(owner);
 
             res.json({
                 accountId: newAccount.id,

@@ -4,6 +4,7 @@ import {RatesProvider} from "../src/RatesProvider";
 import {InMemoryAccounts} from "../src/InMemoryAccounts";
 import supertest from "supertest";
 import {mock} from "vitest-mock-extended";
+import {CreateAccount} from "../src/CreateAccount";
 
 const OWNER = "John Doe";
 const NON_EXISTING_ACCOUNT_ID = "non-existing-id";
@@ -13,7 +14,7 @@ const NON_EXISTING_ACCOUNT_ID = "non-existing-id";
 describe("Accounts", () => {
     const ratesProvider = mock<RatesProvider>();
     const accounts = new InMemoryAccounts();
-    const app = new Application(ratesProvider, accounts);
+    const app = new Application(ratesProvider, accounts, new CreateAccount(accounts));
     const supertestApp = supertest(app.expressApp);
 
     it('should create a new account', async () => {
