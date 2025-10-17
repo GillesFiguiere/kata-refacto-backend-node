@@ -1,16 +1,14 @@
 import express, {Express, NextFunction, Request, Response} from "express";
 import {RatesProvider} from "./RatesProvider";
 import {Accounts} from "./Accounts";
-import {Account} from "./Account";
-import {randomUUID} from "node:crypto";
 import {CreateAccount} from "./CreateAccount";
 import {MakeDeposit} from "./MakeDeposit";
 
 export class Application {
     public expressApp: Express = express();
 
-    private ratesProvider;
-    private accounts;
+    private readonly ratesProvider;
+    private readonly accounts;
 
     constructor(ratesProvider: RatesProvider, accounts: Accounts, private readonly createAccount: CreateAccount, private readonly makeDeposit: MakeDeposit) {
         this.ratesProvider = ratesProvider;
